@@ -82,6 +82,8 @@
   #flash { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: #ff0000; opacity: 0; }
   body.revealed #flash { animation: flash .55s ease-out; }
   @keyframes flash { 0% { opacity: .8; } 100% { opacity: 0; } }
+  #horrorFrame { position: fixed; inset: 0; z-index: 10; display: none; width: 100%; height: 100%; border: 0; background: #000; }
+  #horrorFrame.visible { display: block; }
 </style>
 </head>
 <body>
@@ -95,46 +97,27 @@
     <p class="credit">made with warm memories</p>
   </main>
   <div id="flash"></div>
-  <audio id="screamAudio" src="997F354C5D07B28B27.mp3" preload="auto"></audio>
+  <iframe id="horrorFrame" src="taehee_1.html" title="태희야 공포 페이지"></iframe>
 
 <script>
   const button = document.getElementById('memoryButton');
   const status = document.getElementById('status');
-  const screamAudio = document.getElementById('screamAudio');
-  let koVoice = null;
-
-  function pickVoice() {
-    const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    const korean = voices.filter(voice => (voice.lang || '').toLowerCase().startsWith('ko'));
-    const hints = ['heami', 'yuna', 'yura', 'sora', 'female', '여성', 'google 한국'];
-    koVoice = korean.find(voice => hints.some(hint => (voice.name || '').toLowerCase().includes(hint))) || korean[0] || null;
-  }
-  if (window.speechSynthesis) {
-    speechSynthesis.onvoiceschanged = pickVoice;
-    pickVoice();
-  }
-
-  function sayTaehee() {
-    if (!window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance('태희야');
-    utterance.lang = 'ko-KR';
-    if (koVoice) utterance.voice = koVoice;
-    utterance.pitch = .78;
-    utterance.rate = .7;
-    utterance.volume = 1;
-    speechSynthesis.speak(utterance);
-  }
+  const horrorFrame = document.getElementById('horrorFrame');
+  let horrorReady = false;
+  horrorFrame.addEventListener('load', () => { horrorReady = true; });
 
   button.addEventListener('click', () => {
-    if (document.body.classList.contains('revealed')) return;
+    if (horrorFrame.classList.contains('visible')) return;
     document.body.classList.add('revealed');
-    button.textContent = '태희야...';
+    horrorFrame.classList.add('visible');
     status.textContent = '기억이 재생되고 있습니다...';
-    screamAudio.currentTime = 0;
-    const playback = screamAudio.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-    window.setTimeout(sayTaehee, 350);
+    const startHorrorPage = () => {
+      if (horrorFrame.contentWindow && typeof horrorFrame.contentWindow.begin === 'function') {
+        horrorFrame.contentWindow.begin();
+      }
+    };
+    if (horrorReady) startHorrorPage();
+    else horrorFrame.addEventListener('load', startHorrorPage, { once: true });
   });
 </script>
 </body>
